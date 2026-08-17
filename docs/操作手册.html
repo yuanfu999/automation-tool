@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通用自动化工具 · 操作手册</title>
+<style>
+  :root { --accent:#2d7dff; --bg:#f6f8fa; --border:#e1e4e8; --text:#24292f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","PingFang SC",sans-serif; color:var(--text); background:var(--bg); line-height:1.7; }
+  header { background:linear-gradient(135deg,#2d7dff,#1a5fd0); color:#fff; padding:28px 40px; }
+  header h1 { margin:0 0 6px; font-size:24px; }
+  header p { margin:0; opacity:.85; font-size:13px; }
+  .layout { display:flex; max-width:1200px; margin:0 auto; }
+  nav { width:220px; flex-shrink:0; padding:24px 0; position:sticky; top:0; align-self:flex-start; height:100vh; overflow:auto; }
+  nav a { display:block; padding:7px 24px; color:var(--text); text-decoration:none; font-size:14px; border-left:3px solid transparent; }
+  nav a:hover { color:var(--accent); background:#eaf2ff; }
+  nav a.active { color:var(--accent); border-left-color:var(--accent); background:#eaf2ff; }
+  main { flex:1; background:#fff; margin:24px 24px 24px 0; padding:36px 44px; border:1px solid var(--border); border-radius:8px; min-width:0; }
+  h2 { font-size:20px; margin:36px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--accent); }
+  h2:first-child { margin-top:0; }
+  h3 { font-size:16px; margin:24px 0 10px; color:#1a5fd0; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+  th,td { border:1px solid var(--border); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:#f0f5ff; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  code { background:#eff1f3; padding:2px 6px; border-radius:4px; font-family:Consolas,monospace; font-size:13px; }
+  pre { background:#1e1e1e; color:#ddd; padding:14px 18px; border-radius:8px; overflow:auto; font-size:13px; }
+  pre code { background:none; color:inherit; padding:0; }
+  .tip { background:#fff8e6; border-left:4px solid #e6a23c; padding:10px 16px; margin:12px 0; border-radius:0 6px 6px 0; font-size:14px; }
+  .note { background:#e8f4ff; border-left:4px solid var(--accent); padding:10px 16px; margin:12px 0; border-radius:0 6px 6px 0; font-size:14px; }
+  .faq { margin:10px 0; }
+  .faq p { margin:4px 0 4px 1em; }
+  .faq strong { color:#1a5fd0; }
+  kbd { background:#fff; border:1px solid #ccc; border-bottom-width:2px; border-radius:4px; padding:1px 7px; font-family:Consolas,monospace; font-size:13px; }
+  footer { text-align:center; color:#888; font-size:12px; padding:20px; }
+  @media (max-width:860px){ nav{display:none;} main{margin:12px;padding:20px;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>通用自动化工具 · 操作手册</h1>
+  <p>适用版本 v1.13 ｜ 最后更新 2026-07-23 ｜ 项目路径 D:\project\automation_tool</p>
+</header>
+<div class="layout">
+<nav id="nav">
+  <a href="#s1">1. 安装与启动</a>
+  <a href="#s2">2. 快速上手</a>
+  <a href="#s3">3. 主界面说明</a>
+  <a href="#s4">4. 任务设置</a>
+  <a href="#s5">5. 步骤类型详解</a>
+  <a href="#s6">6. 步骤通用设置</a>
+  <a href="#s7">7. 热键一览</a>
+  <a href="#s8">8. 实用技巧</a>
+  <a href="#s9">9. 常见问题</a>
+</nav>
+<main>
+
+<h2 id="s1">1. 安装与启动</h2>
+<p>环境要求：Windows 10/11，Python 3.10+。</p>
+<pre><code>cd D:\project\automation_tool
+pip install -r requirements.txt   :: 仅首次需要
+python main.py</code></pre>
+<div class="note">首次使用 OCR 相关功能时会加载识别模型，需等待几秒（之后秒回）。</div>
+
+<h2 id="s2">2. 快速上手（5 分钟）</h2>
+<ol>
+  <li>打开目标程序（如模拟器、游戏、应用窗口）</li>
+  <li>主界面点 <strong>新建任务</strong> → 填任务名 →「目标窗口(进程)」下拉选择目标程序</li>
+  <li>点 <strong>添加步骤</strong>，例如选「点击文字」，填目标文字（如"点击开始"）</li>
+  <li>点 <strong>保存任务</strong> → 回到主界面点 <strong>▶ 运行</strong></li>
+  <li>随时按 <kbd>F12</kbd> 停止</li>
+</ol>
+<div class="tip">典型场景：无限循环 + 多个「点击文字/点击图片（即时判断）」步骤，即可实现"哪个按钮出现就点哪个"的挂机轮询。</div>
+
+<h2 id="s3">3. 主界面说明</h2>
+<table>
+  <tr><th>区域</th><th>说明</th></tr>
+  <tr><td>任务列表</td><td>选中项靖蓝高亮（窗口失焦不变淡）；运行中的任务显示 <strong style="color:#818CF8">▶ 靖蓝加粗</strong> 标记，结束自动恢复；双击进入编辑</td></tr>
+  <tr><td>操作按钮</td><td>新建任务 / 编辑任务 / 复制任务 / 删除任务 / ▶ 运行（靖蓝）/ ■ 停止 (F12)（红色）；运行时「运行」置灰、「停止」可用，空闲时相反</td></tr>
+  <tr><td>运行日志</td><td>深色终端风格，四色分级：灰白=信息、琥珀=警告、红=错误、绿=成功；「清空日志」可清空</td></tr>
+  <tr><td>状态栏</td><td>显示就绪/运行中/停止状态；<kbd>F12</kbd> 全局停止（软件不在前台也生效）</td></tr>
+</table>
+
+<h2 id="s4">4. 任务设置</h2>
+<table>
+  <tr><th>设置项</th><th>说明</th></tr>
+  <tr><td>任务名称 / 描述</td><td>必填名称；描述可选</td></tr>
+  <tr><td>目标窗口(进程)</td><td>下拉选择已打开的窗口（格式：<code>进程名 - 窗口标题</code>）；右侧「刷新窗口列表」更新</td></tr>
+  <tr><td>循环次数(-1无限)</td><td>整个任务步骤序列重复执行的次数</td></tr>
+  <tr><td>全局步骤间隔(ms)</td><td>每一步执行完后统一追加的等待；与步骤自身的"执行前等待"叠加</td></tr>
+</table>
+
+<h2 id="s5">5. 步骤类型详解</h2>
+<p>双击步骤或点「编辑」打开步骤对话框。</p>
+
+<h3>鼠标类</h3>
+<table>
+  <tr><th>类型</th><th>关键参数</th><th>说明</th></tr>
+  <tr><td>单击 / 双击</td><td>坐标、按键(左/右/中)</td><td>坐标用「拾取(F8)」在目标窗口取点</td></tr>
+  <tr><td>连击</td><td>坐标、按键、次数、间隔(ms)</td><td>同一位置连续点击</td></tr>
+  <tr><td>移动鼠标</td><td>坐标</td><td>只移动不点击</td></tr>
+  <tr><td>拖拽</td><td>起点、终点、时长(ms)</td><td>按住左键拖动</td></tr>
+  <tr><td>滚动滚轮</td><td>坐标、滚动量</td><td>正数向上、负数向下，120=一格</td></tr>
+</table>
+
+<h3>识别类（核心）</h3>
+<table>
+  <tr><th>类型</th><th>关键参数</th><th>说明</th></tr>
+  <tr><td>点击图片</td><td>模板图、相似度、等待出现、找到后点击、偏移X/Y、失败处理</td><td>在窗口里找图并点击；模板用「从窗口截取」框选制作</td></tr>
+  <tr><td>点击文字</td><td>目标文字、匹配方式、等待出现、找到后点击、偏移X/Y、失败处理</td><td>OCR 识别窗口文字并点击其中心</td></tr>
+  <tr><td>点击颜色</td><td>目标颜色、容差、最小色块、等待出现、找到后点击、偏移X/Y、失败处理</td><td>在窗口里找指定颜色的最大色块并点击中心；颜色可手动填、拾色器选或「从窗口取色」直接吸取</td></tr>
+  <tr><td>等待图片</td><td>模板图、相似度、超时、等待消失</td><td>等到图片出现（或消失）再继续</td></tr>
+  <tr><td>等待文字</td><td>目标文字、匹配方式、超时、等待消失</td><td>等到文字出现（或消失）再继续</td></tr>
+</table>
+<ul>
+  <li><strong>匹配方式</strong>：contains=识别结果包含目标即命中（推荐）；exact=整词完全一致</li>
+  <li><strong>颜色容差</strong>：目标颜色允许的色差（RGB 距离 0~441）。0=完全一致；有渐变/抗锯齿建议 30~50</li>
+  <li><strong>最小色块(px)</strong>：面积小于该值的色块视为噪点忽略，默认 8</li>
+  <li><strong>偏移X/Y</strong>：点击位置相对识别结果中心的偏移（用于点图标旁边的按钮等）</li>
+  <li><strong>找到后点击</strong>：取消勾选则只判断不点击（可做纯检测）</li>
+</ul>
+
+<h3>键盘类</h3>
+<table>
+  <tr><th>类型</th><th>关键参数</th><th>说明</th></tr>
+  <tr><td>按键</td><td>按键</td><td>单键 <code>a</code>/<code>enter</code>/<code>f5</code>，组合键 <code>ctrl+c</code>/<code>ctrl+shift+s</code></td></tr>
+  <tr><td>输入文本</td><td>文本、字间隔(ms)</td><td>中文自动走剪贴板粘贴，稳定可靠</td></tr>
+</table>
+
+<h3>流程类</h3>
+<table>
+  <tr><th>类型</th><th>关键参数</th><th>说明</th></tr>
+  <tr><td>等待</td><td>等待(ms)、随机加(ms)</td><td>固定等待 + 随机浮动（防检测）</td></tr>
+  <tr><td>循环开始</td><td>次数(-1无限)</td><td>与「循环结束」配对，可嵌套</td></tr>
+  <tr><td>循环结束</td><td>—</td><td>回到配对的循环开始处</td></tr>
+  <tr><td>停止任务</td><td>—</td><td>执行到此步即停止整个任务</td></tr>
+  <tr><td>注释</td><td>备注</td><td>只用于说明，不执行任何操作</td></tr>
+</table>
+
+<h2 id="s6">6. 步骤通用设置</h2>
+<p>除「循环开始/结束」外，每个步骤都有以下通用配置。</p>
+
+<h3>备注</h3>
+<p>记录这一步的作用，显示在步骤列表中，如：<code>4. 点击图片 攀岩.png [+1000ms] 〔攀岩关卡入口〕</code></p>
+
+<h3>执行前等待(ms)</h3>
+<p>本步执行前先等待指定毫秒。例：第 2 步设 1000 → 第 1 步执行完后等 1 秒再执行第 2 步。</p>
+<div class="note">执行顺序：执行前等待 → 前置条件判断 → 执行动作 → 全局步骤间隔。</div>
+
+<h3>前置条件</h3>
+<p>执行本步前先判断屏幕状态，不满足就跳过（或停止任务）：</p>
+<table>
+  <tr><th>配置</th><th>说明</th></tr>
+  <tr><td>条件</td><td>无条件(默认) / 识别到图片 / 识别不到图片 / 识别到文字 / 识别不到文字 / 识别到颜色 / 识别不到颜色</td></tr>
+  <tr><td>条件模板图 / 相似度</td><td>图片条件的模板（可框选取）与匹配阈值</td></tr>
+  <tr><td>条件文字 / 匹配方式</td><td>文字条件的目标与 contains/exact</td></tr>
+  <tr><td>条件颜色 / 颜色容差</td><td>颜色条件的目标颜色（可拾取/取色）与色差容忍</td></tr>
+  <tr><td>等待满足(ms)</td><td>0=只判断一次；&gt;0=在该时间内轮询等待条件成立</td></tr>
+  <tr><td>不满足时</td><td>跳过本步(默认) / 停止任务</td></tr>
+</table>
+<ul>
+  <li>弹窗处理：点击 + 条件"识别到文字「确定」" → 有弹窗才点</li>
+  <li>防误触：点击 + 条件"识别到图片 主界面" → 界面不对就跳过</li>
+  <li>触发执行：条件"识别到图片A" + 动作"点击图片B" → A 出现才点 B</li>
+  <li>血量检测：条件"识别到颜色 #FF0000" → 血条变红才吃血药</li>
+</ul>
+
+<h3>等待出现（仅 点击图片/点击文字/点击颜色）</h3>
+<table>
+  <tr><th>状态</th><th>行为</th><th>适用场景</th></tr>
+  <tr><td>不勾选（默认）<br>= 即时判断</td><td>只识别一次，找不到立即按失败策略处理，不耗时；摘要显示 <code>[即时]</code> 标记</td><td>"有就点、没有就跳过"的轮询任务</td></tr>
+  <tr><td>勾选 = 等待出现</td><td>在超时时间内持续识别，直到目标出现或超时；勾选后显示超时(ms)设置</td><td>"必须等界面加载出来再点"的步骤</td></tr>
+</table>
+
+<h3>失败处理（仅 识别类步骤）</h3>
+<table>
+  <tr><th>选项</th><th>效果</th></tr>
+  <tr><td>停止任务</td><td>步骤失败即终止整个任务（用于关键步骤）</td></tr>
+  <tr><td>忽略并继续（默认）</td><td>记一条警告日志，继续下一步</td></tr>
+  <tr><td>重试本步</td><td>按"重试次数"重试（间隔 0.5 秒），仍失败再按停止处理</td></tr>
+</table>
+<div class="tip">失败日志带诊断信息：找字失败显示"当前识别到的全部文字"，找图失败显示"期间最佳相似度"——用来判断是没出现还是识别偏差。</div>
+
+<h2 id="s7">7. 热键一览</h2>
+<table>
+  <tr><th>热键</th><th>场景</th><th>作用</th></tr>
+  <tr><td><kbd>F8</kbd></td><td>取点对话框打开时</td><td>拾取鼠标当前位置（自动换算为窗口相对坐标）</td></tr>
+  <tr><td><kbd>F12</kbd></td><td>任意时刻（全局）</td><td>停止正在运行的任务</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>取点对话框打开时</td><td>取消取点</td></tr>
+</table>
+
+<h2 id="s8">8. 实用技巧</h2>
+<ol>
+  <li><strong>挂机轮询</strong>：任务设无限循环，加多个"点击文字/点击图片"（即时判断 + 忽略并继续），哪个出现点哪个，一轮只需几秒</li>
+  <li><strong>界面切换后操作</strong>：在操作步骤上加"执行前等待"500~1500ms，等动画播完再识别，成功率更高</li>
+  <li><strong>只检测不点击</strong>：把"找到后点击"取消勾选，配合前置条件/失败策略做纯状态判断</li>
+  <li><strong>模板截取</strong>：框选尽量包含目标的稳定特征（图标、按钮边框），避开会变的数字/进度条；窗口尺寸变化后要重新截取</li>
+  <li><strong>随机等待防检测</strong>：等待步骤填"随机加(ms)"，每次等待时长随机浮动</li>
+  <li><strong>OCR 识别不准</strong>：看失败日志里"当前识别到"的实际文字，把目标改成识别出的词，或用 contains 匹配其中的稳定片段</li>
+  <li><strong>找不到图片</strong>：看日志的"最佳相似度"，接近阈值就适当调低（如 0.7），差很多说明模板不对，重新截取</li>
+  <li><strong>找不到颜色</strong>：先用「从窗口取色」取目标真实颜色；有色块渐变就把容差调到 30~50；画面杂乱误命中时调大"最小色块"过滤噪点</li>
+</ol>
+
+<h2 id="s9">9. 常见问题 FAQ</h2>
+<div class="faq"><strong>Q: 截图/框选窗口里的颜色和实际不一样？</strong>
+<p>A: 这是 v1.3 之前的旧版本问题（颜色通道反转），已修复。请确认使用最新代码；v1.3 之前截取的旧模板建议重新截取。</p></div>
+<div class="faq"><strong>Q: 框选模板时窗口太大看不到确定按钮？</strong>
+<p>A: v1.2 起已适配高 DPI 屏幕，窗口会自动缩小到屏幕内。若仍异常请反馈。</p></div>
+<div class="faq"><strong>Q: 任务运行中报"未找到目标窗口"？</strong>
+<p>A: 确认目标程序已打开且未最小化；在任务编辑器里重新下拉选择目标窗口。</p></div>
+<div class="faq"><strong>Q: 点击位置偏了？</strong>
+<p>A: 用「拾取(F8)」重新取点；确认目标窗口没有移动/缩放（坐标是窗口相对坐标，窗口移动不影响，窗口缩放会影响）。</p></div>
+<div class="faq"><strong>Q: 想让某步失败时整个任务停下来？</strong>
+<p>A: 把该步骤的"失败处理"改为"停止任务"。</p></div>
+<div class="faq"><strong>Q: 中文输入变成乱码或没反应？</strong>
+<p>A: 中文输入是通过剪贴板粘贴实现的，请确认目标输入框已获得焦点；必要时在输入前加一个"单击"步骤点一下输入框。</p></div>
+
+</main>
+</div>
+<footer>通用自动化工具 · 操作手册 ｜ 与 docs/操作手册.md 内容一致</footer>
+<script>
+  // 滚动高亮当前章节
+  const links = document.querySelectorAll('#nav a');
+  const secs = [...links].map(a => document.querySelector(a.getAttribute('href')));
+  window.addEventListener('scroll', () => {
+    let idx = 0;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 120) idx = i; });
+    links.forEach((a, i) => a.classList.toggle('active', i === idx));
+  });
+</script>
+</body>
+</html>
